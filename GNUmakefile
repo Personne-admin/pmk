@@ -2,6 +2,7 @@ SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 .SUFFIXES:
 .DELETE_ON_ERROR:
+.DEFAULT_GOAL := all
 MAKEFLAGS += --no-builtin-rules --no-builtin-variables
 
 SELF_MAKEFILE	:= $(lastword $(MAKEFILE_LIST))
@@ -51,7 +52,7 @@ HDD_FAT_SERIAL := 0B15FC00
 HDD_SOURCE_DATE_EPOCH := 946684800
 HDD_MTIME_ENV := LC_ALL=C TZ=UTC SOURCE_DATE_EPOCH=$(HDD_SOURCE_DATE_EPOCH)
 
-$(DISK_IMAGE): $(DEPS_ROOT)/limine-binary/limine $(KERNEL_OUT) $(LIMINE_CONF)
+$(DISK_IMAGE): $(DEPS_ROOT)/limine-binary/limine kernel $(LIMINE_CONF)
 	@rm -rf $@
 	@dd if=/dev/zero of=$@ bs=1M count=$(HDD_SIZE) status=none
 	@sgdisk $@ -n 1:2048 -t 1:ef00 -c 1:"EFI" -U "$(HDD_DISK_GUID)" -u 1:"$(HDD_PARTITION_GUID)" -m 1 >/dev/null
@@ -108,4 +109,9 @@ $(LIMINE_DIR)/limine:
 	fi
 	@$(MAKE) -C "$(LIMINE_DIR)"
 
-.PHONY: all run kernel
+clean:
+	@$(MAKE) -C $(ABS_ROOT)/kernel clean
+	@rm -rf $(WORK_ROOT)/qemu.log $(WORK_ROOT)/serial.log
+	@rm -rf $(DISK_IMAGE)
+
+.PHONY: all run kernel clean
