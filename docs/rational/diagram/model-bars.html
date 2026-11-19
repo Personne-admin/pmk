@@ -1,0 +1,520 @@
+<html>
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card-border: #e4e4e7;
+      --text: #18181b;
+      --muted: #8a8a93;
+      --grid: #d9d9de;
+      --legend-a: #b5b5bb;
+      --legend-b: #e6e6ea;
+      --logo-bg: transparent;
+      color-scheme: light;
+    }
+
+    /* dark mode system designed by Fable 5.2 */
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --card-border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --grid: #30363d;
+      --legend-a: #6e7681;
+      --legend-b: #30363d;
+      --logo-bg: #f0f3f6;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min, 440px)), 1fr));
+    }
+
+    .card {
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px 22px 12px;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart {
+      margin-top: auto;
+    }
+
+    .val {
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .card.vert .val {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: 30px;
+      letter-spacing: -0.01em;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      flex: none;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: var(--vfs, 14px);
+      line-height: 1.5;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend i {
+      width: 14px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+      background: conic-gradient(var(--legend-a) 25%, var(--legend-b) 0 50%, var(--legend-a) 0 75%, var(--legend-b) 0) 0 0 / 6px 6px;
+    }
+
+    .plot {
+      position: relative;
+      height: 290px;
+      margin-top: 26px;
+    }
+
+    .gridline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 0;
+      border-top: 1px dashed var(--grid);
+    }
+
+    .gridline.base {
+      border-top-style: dotted;
+    }
+
+    .bars {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 4px;
+      padding: 0 6px;
+    }
+
+    .col {
+      flex: 1 1 0;
+      max-width: 44px;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: stretch;
+    }
+
+    .bar {
+      position: relative;
+      border-radius: 6px 6px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      min-height: 2px;
+    }
+
+    .bar.noapi {
+      background-image: conic-gradient(rgba(255, 255, 255, .28) 25%, transparent 0 50%, rgba(255, 255, 255, .28) 0 75%, transparent 0);
+      background-size: 14px 14px;
+    }
+
+    .val-top {
+      text-align: center;
+      font-size: var(--vfs, 14px);
+      color: var(--text);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      justify-content: center;
+    }
+
+    .labels {
+      display: flex;
+      justify-content: space-around;
+      gap: 4px;
+      padding: 12px 6px 0;
+      height: 180px;
+    }
+
+    .lab {
+      flex: 1 1 0;
+      max-width: 44px;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    img.icon.logo {
+      object-fit: contain;
+      border-radius: 4px;
+      background: var(--logo-bg);
+    }
+
+    .name {
+      position: absolute;
+      top: 34px;
+      right: 50%;
+      transform-origin: 100% 0;
+      transform: rotate(-55deg);
+      white-space: pre;
+      text-align: right;
+      font-size: 13.5px;
+      line-height: 1.15;
+      color: var(--text);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="grid" id="charts"></div>
+
+  <script>
+    const LOGO_BASE = "https://artificialanalysis.ai/img/logos/";
+    const LOGO_HUMAN = "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fimg.icons8.com%2Fios7%2F1200%2Fstanding-man.jpg&f=1&nofb=1&ipt=f27ca5f9291713da0faf5fbba9da9bc29b9007882062b8ea2467d8c20ecca359&ipo=images";
+
+    const ORGS = {
+      anthropic: { color: "#cc785c", badge: "A", logo: LOGO_BASE + "anthropic.svg" },
+      openai: { color: "#1f1f1f", darkColor: "#e6e6e9", badge: "O", logo: LOGO_BASE + "openai.svg" },
+      google: { color: "#34a853", badge: "G", logo: LOGO_BASE + "google.svg" },
+      meta: { color: "#0a84ff", badge: "M", logo: LOGO_BASE + "meta.svg" },
+      moonshot: { color: "#027aff", badge: "K", logo: LOGO_BASE + "kimi.jpg" },
+      alibaba: { color: "#ff6a13", badge: "Q", logo: LOGO_BASE + "alibaba.svg" },
+      xai: { color: "#766bd1", badge: "X", logo: LOGO_BASE + "spacexai.svg" },
+      deepseek: { color: "#2443e6", badge: "DS", logo: LOGO_BASE + "deepseek.svg" },
+      zai: { color: "#1f7cf5", badge: "Z", logo: LOGO_BASE + "zai.svg" },
+      humans: { color: "#62e6fc", badge: "H", logo: LOGO_HUMAN }
+    };
+
+    const MODELS = [
+      { name: "Claude Fable\n5.2 (max)", org: "anthropic", intelligence: 65, time: 41.6, cost: 26.54 },
+      { name: "GPT-6.2\nAstra (max)", org: "openai", intelligence: 62, time: 13.8, cost: 4.00 },
+      { name: "Gemini 4\nNeon (xhigh)", org: "google", intelligence: 61, time: 21.5, cost: 6.44 },
+      { name: "Claude Opus\n5.5 (max)", org: "anthropic", intelligence: 59, time: 25.1, cost: 10.04 },
+      { name: "GPT-6.2\nSol (max)", org: "openai", intelligence: 57, time: 8.9, cost: 1.01 },
+      { name: "Muse Wonder\nFull (max)", org: "meta", intelligence: 50, time: null, cost: null, noApi: true },
+      { name: "Kimi K3.1 Pro", org: "moonshot", intelligence: 46, time: 38.8, cost: 3.68 },
+      { name: "Muse\nWonder (max)", org: "meta", intelligence: 44, time: 13.7, cost: 6.95 },
+      { name: "Qwen4 Max", org: "alibaba", intelligence: 43, time: 30.8, cost: 3.27 },
+      { name: "Grok 4.7 (xhigh)", org: "xai", intelligence: 35, time: 24.9, cost: 7.77 },
+      { name: "DeepSeek\nV4.1 Flash\n1017 (max)", org: "deepseek", intelligence: 33, time: 14.0, cost: 0.60 },
+      { name: "GLM-5.3 (max)", org: "zai", intelligence: 32, time: 24.4, cost: 5.01 },
+      { name: "Senior Developer", org: "humans", intelligence: 72, time: 120, cost: 80, noApi: true },
+      { name: "Junior Developer", org: "humans", intelligence: 37, time: 41.7, cost: 25, noApi: true }
+    ];
+
+    const CHARTS = [
+      {
+        key: "intelligence", title: "Intelligence", swatch: "#8b3dff",
+        sub: "Artificial Analysis Intelligence Index -- Higher is better",
+        order: "desc", label: "inside", max: null, fmt: v => String(v)
+      },
+      {
+        key: "time", title: "Time per Task", swatch: "#ffe100",
+        sub: "Inference time (minutes) per Intelligence Index task -- Lower is better",
+        order: "asc", label: "inside", max: null, fmt: v => v.toFixed(1)
+      },
+      {
+        key: "cost", title: "Cost per Task", swatch: "#ff6b2c",
+        sub: "Weighted average cost (USD) per Intelligence Index task -- Lower is better",
+        order: "asc", label: "top", max: null, fmt: v => "$" + v.toFixed(2)
+      },
+    ];
+
+    const TICKS = 4;
+
+    function niceMax(maxVal) {
+      const need = (maxVal * 1.05) / TICKS;
+      const pow = Math.pow(10, Math.floor(Math.log10(need)));
+
+      for (const m of [1, 1.5, 2, 2.5, 5, 7.5, 10]) {
+        if (m * pow >= need) return m * pow * TICKS;
+      }
+
+      return 10 * pow * TICKS;
+    }
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+
+      return e;
+    }
+
+    const forcedTheme = new URLSearchParams(location.search).get("theme");
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+    const isDark = () => forcedTheme ? forcedTheme === "dark" : systemDark.matches;
+
+    const orgColor = org => (isDark() && org.darkColor) || org.color;
+
+    function textOn(hex) {
+      const h = hex.replace("#", "");
+      const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+        .map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      return lum > 0.45 ? "#18181b" : "#ffffff";
+    }
+
+    function renderChart(cfg) {
+      const rows = MODELS
+        .filter(m => m[cfg.key] != null)
+        .sort((a, b) => cfg.order === "desc" ? b[cfg.key] - a[cfg.key] : a[cfg.key] - b[cfg.key]);
+
+      const top = cfg.max || niceMax(Math.max(...rows.map(m => m[cfg.key])));
+
+      const card = el("section", "card");
+
+      const h = el("h2");
+      const sw = el("span", "swatch"); sw.style.background = cfg.swatch;
+      h.append(sw, document.createTextNode(cfg.title));
+
+      const sub = el("div", "sub", cfg.sub);
+      const legend = el("div", "sub legend");
+      legend.append(el("i"), document.createTextNode("No publicly available API"));
+      card.append(h, sub, legend);
+
+      const plot = el("div", "plot");
+      for (let i = 0; i <= TICKS; i++) {
+        const g = el("div", "gridline" + (i === 0 ? " base" : ""));
+        g.style.bottom = (i / TICKS * 100) + "%";
+        plot.append(g);
+      }
+
+      const bars = el("div", "bars");
+      const labels = el("div", "labels");
+
+      for (const m of rows) {
+        const org = ORGS[m.org] || { color: "#888", badge: "?" };
+        const v = m[cfg.key];
+
+        const color = orgColor(org);
+
+        const col = el("div", "col");
+        const bar = el("div", "bar" + (m.noApi ? " noapi" : ""));
+        bar.style.height = (v / top * 100) + "%";
+        bar.style.backgroundColor = color;
+        bar.style.color = textOn(color);
+        bar.title = m.name.replace(/\n/g, " ") + ": " + cfg.fmt(v);
+
+        const val = el("span", "val", cfg.fmt(v));
+        if (cfg.label === "top") {
+          const wrap = el("div", "val-top");
+          wrap.append(val);
+          col.append(wrap);
+        } else {
+          bar.append(val);
+        }
+
+        col.append(bar);
+        bars.append(col);
+
+        const lab = el("div", "lab");
+        const badge = () => {
+          const b = el("div", "icon", org.badge);
+          b.style.background = color;
+          b.style.color = textOn(color);
+          return b;
+        };
+
+        let icon;
+        if (org.logo) {
+          icon = el("img", "icon logo");
+          icon.alt = m.org;
+          icon.onerror = () => icon.replaceWith(badge());
+          icon.src = org.logo;
+        } else {
+          icon = badge();
+        }
+
+        const name = el("div", "name", m.name);
+        name.dataset.full = m.name;
+        lab.append(icon, name);
+        labels.append(lab);
+      }
+
+      plot.append(bars);
+      const chart = el("div", "chart");
+      chart.append(plot, labels);
+      card.append(chart);
+      return card;
+    }
+
+    /// rewrapping idea for better looks by Fable 5.2
+    const LABEL_ANGLE = 55 * Math.PI / 180;
+    const LABEL_LINE = 13.5 * 1.15;
+
+    function balance(text, k) {
+      const words = text.split(/\s+/);
+      if (k <= 1 || words.length < 2) return words.join(" ");
+
+      const target = words.join(" ").length / k;
+      const lines = [];
+
+      let cur = "";
+      for (const w of words) {
+        if (cur && lines.length < k - 1 && cur.length + 1 + w.length > target * 1.15) {
+          lines.push(cur);
+          cur = w;
+        } else {
+          cur = cur ? cur + " " + w : w;
+        }
+      }
+      lines.push(cur);
+
+      return lines.join("\n");
+    }
+
+    function fit(card) {
+      const chart = card.querySelector(".chart");
+      const labels = card.querySelector(".labels");
+      const cols = [...card.querySelectorAll(".col")];
+      const names = [...card.querySelectorAll(".name")];
+      if (!cols.length) return;
+
+      chart.style.paddingLeft = "";
+      card.classList.remove("vert");
+      card.style.removeProperty("--vfs");
+      card.querySelectorAll(".val-top[data-moved]").forEach(w => {
+        w.nextElementSibling.append(w.firstChild);
+        w.remove();
+      });
+      const topValues = !!card.querySelector(".val-top");
+
+      const pitch = () => cols.length > 1
+        ? cols[1].getBoundingClientRect().left - cols[0].getBoundingClientRect().left
+        : cols[0].offsetWidth;
+
+      for (let pass = 0; pass < 2; pass++) {
+        const maxLines = Math.max(1, Math.floor(pitch() * Math.sin(LABEL_ANGLE) / LABEL_LINE));
+
+        names.forEach(n => {
+          const full = n.dataset.full;
+          const explicit = full.split("\n").length;
+          const k = Math.min(maxLines, Math.max(explicit, full.length > 14 ? 2 : 1));
+          n.textContent = explicit === k ? full : balance(full.replace(/\n/g, " "), k);
+        });
+
+        const edge = card.getBoundingClientRect().left + 10;
+
+        const minLeft = Math.min(...names.map(n => n.getBoundingClientRect().left));
+        if (minLeft < edge)
+          chart.style.paddingLeft = (parseFloat(chart.style.paddingLeft) || 0) + Math.ceil(edge - minLeft) + "px";
+      }
+
+      const vals = [...card.querySelectorAll(".val")];
+
+      const widest = Math.max(...vals.map(v => v.getBoundingClientRect().width));
+      const room = topValues ? pitch() - 3 : cols[0].offsetWidth - 4;
+      if (widest > room) {
+        const size = 14 * room / widest;
+        if (size >= 10.5) card.style.setProperty("--vfs", size.toFixed(2) + "px");
+        else card.classList.add("vert");
+      }
+
+      card.querySelectorAll(".bar").forEach(bar => {
+        const val = bar.querySelector(".val");
+        if (val && bar.offsetHeight < val.getBoundingClientRect().height + 8) {
+          const wrap = el("div", "val-top");
+          wrap.dataset.moved = "1";
+          wrap.append(val);
+          bar.before(wrap);
+        }
+      });
+
+      const labelsTop = labels.getBoundingClientRect().top;
+
+      const depth = Math.max(...names.map(n => n.getBoundingClientRect().bottom - labelsTop));
+      labels.style.height = Math.ceil(depth + 8) + "px";
+    }
+
+    const root = document.getElementById("charts");
+
+    const mostBars = Math.max(...CHARTS.map(c => MODELS.filter(m => m[c.key] != null).length));
+    root.style.setProperty("--card-min", Math.max(440, mostBars * 40 + 60) + "px");
+
+    const fitAll = () => {
+      const cards = [...root.querySelectorAll(".card")];
+      cards.forEach(fit);
+
+      const all = cards.map(c => c.querySelector(".labels"));
+      const deepest = Math.max(...all.map(l => parseFloat(l.style.height)));
+      all.forEach(l => l.style.height = deepest + "px");
+    };
+
+    const reRender = () => {
+      document.documentElement.dataset.theme = isDark() ? "dark" : "light";
+      root.replaceChildren(...CHARTS.map(renderChart));
+      fitAll();
+    }
+    reRender();
+
+    window.addEventListener("resize", fitAll);
+    systemDark.addEventListener("change", render);
+  </script>
+</body>
+
+</html>
