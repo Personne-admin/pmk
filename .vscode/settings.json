@@ -1,0 +1,9 @@
+{
+    "pmk.gdbPort": "2159",
+    "debug.allowBreakpointsEverywhere": true,
+    "lldb.showDisassembly": "auto",
+    "clangd.arguments": [
+        "--compile-commands-dir=${workspaceFolder}",
+        "--header-insertion=never"
+    ]
+}

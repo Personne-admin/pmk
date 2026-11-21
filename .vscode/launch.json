@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Kernel",
+            "type": "lldb",
+            "request": "launch",
+            "preLaunchTask": "qemu-debug",
+            "postDebugTask": "qemu-stop",
+            "initCommands": [
+                "settings set target.x86-disassembly-flavor att",
+                "settings set target.require-hardware-breakpoint true"
+            ],
+            "targetCreateCommands": [
+                "target create ${workspaceFolder}/build/kernel/vmpmk"
+            ],
+            "processCreateCommands": [
+                "gdb-remote 127.0.0.1:${config:pmk.gdbPort}"
+            ]
+        }
+    ]
+}

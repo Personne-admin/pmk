@@ -86,6 +86,7 @@ SMP ?= 4
 MEM ?= 2G
 QEMU_CPU ?= max
 QEMU_EXTRA ?=
+GDB_PORT ?= 2159
 
 QEMU_FLAGS := \
 	-cpu $(QEMU_CPU) -M q35,smm=off \
@@ -95,12 +96,27 @@ QEMU_FLAGS := \
 	-no-reboot -no-shutdown \
 	-serial file:$(WORK_ROOT)/serial.log \
 	-d int,cpu_reset -D $(WORK_ROOT)/qemu.log \
-	-s -debugcon mon:stdio $(QEMU_EXTRA)
+	-gdb tcp:127.0.0.1:$(GDB_PORT) \
+	-debugcon mon:stdio $(QEMU_EXTRA) \
+	-drive file=$(DISK_IMAGE),format=raw,if=none,id=disk0 \
+	-device ahci,id=ahci0 -device ide-hd,drive=disk0,bus=ahci0.0
 
 run: $(OVMF_CODE) $(OVMF_VARS) all
-	@qemu-system-x86_64 $(QEMU_FLAGS) \
-		-drive file=$(DISK_IMAGE),format=raw,if=none,id=disk0 \
-		-device ahci,id=ahci0 -device ide-hd,drive=disk0,bus=ahci0.0
+	@qemu-system-x86_64 $(QEMU_FLAGS)
+
+debug: $(OVMF_CODE) $(OVMF_VARS) all
+	@if ss -Htln "sport = :$(GDB_PORT)" | grep -q .; then \
+		echo "[QEMU] port $(GDB_PORT) already in use" >&2; exit 1; \
+	fi
+	@echo "[QEMU] starting"
+	@qemu-system-x86_64 $(QEMU_FLAGS) -S 0<&0 & qemu=$$!; \
+	trap 'kill $$qemu 2>/dev/null || true' INT TERM HUP; \
+	until ss -Htln "sport = :$(GDB_PORT)" | grep -q .; do \
+		kill -0 $$qemu 2>/dev/null || { echo "[QEMU] exited before gdbstub came up" >&2; exit 1; }; \
+		sleep 0.05; \
+	done; \
+	echo "[QEMU] wfd"; \
+	wait $$qemu
 
 $(LIMINE_DIR)/limine:
 	@mkdir -p $(DEPS_ROOT)
@@ -114,4 +130,4 @@ clean:
 	@rm -rf $(WORK_ROOT)/qemu.log $(WORK_ROOT)/serial.log
 	@rm -rf $(DISK_IMAGE)
 
-.PHONY: all run kernel clean
+.PHONY: all run debug kernel clean

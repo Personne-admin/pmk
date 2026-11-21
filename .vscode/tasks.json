@@ -1,0 +1,54 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build-all",
+            "type": "shell",
+            "command": "make all",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "qemu-debug",
+            "type": "shell",
+            "command": "make debug GDB_PORT=${config:pmk.gdbPort}",
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": {
+                "owner": "pmk-qemu",
+                "pattern": {
+                    "regexp": "^\\[QEMU\\] (exited before gdbstub came up|port .* already in use.*)$",
+                    "message": 1
+                },
+                "background": {
+                    "beginsPattern": "^\\[QEMU\\] starting",
+                    "endsPattern": "^\\[QEMU\\] (wfd|exited before gdbstub came up|port .* already in use)"
+                }
+            }
+        },
+        {
+            "label": "qemu-stop",
+            "type": "shell",
+            "command": "echo ${input:terminateQemu}",
+            "presentation": {
+                "reveal": "never"
+            },
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "terminateQemu",
+            "type": "command",
+            "command": "workbench.action.tasks.terminate",
+            "args": "qemu-debug"
+        }
+    ]
+}
