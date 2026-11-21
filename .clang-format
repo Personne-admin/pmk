@@ -6,3 +6,5 @@ AlignConsecutiveMacros: Consecutive
 InsertNewlineAtEOF: true
 IndentPPDirectives: AfterHash
 PPIndentWidth: 2
+NamespaceIndentation: All
+IndentExternBlock: Indent
