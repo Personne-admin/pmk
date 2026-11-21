@@ -1,5 +1,4 @@
 #include <arch/x86_64/limine.hh>
-#include <arch/x86_64/msr.hh>
 
     .section .text.smp_init, "axG", @progbits, smp_init
     .globl smp_init
@@ -137,21 +136,6 @@ ap_landing_pad:
     call _multiprocessor_entry
     ud2
 .size ap_landing_pad, .-ap_landing_pad
-
-    .section .text.set_gsbase, "axG", @progbits, set_gsbase
-    .globl set_gsbase
-    .type set_gsbase, @function
-// value => rsi
-set_gsbase:
-    movl $IA32_GS_BASE, %ecx
-
-    movl %esi, %eax
-    movq %rsi, %rdx
-    shrq $32, %rdx
-    wrmsr
-
-    ret
-.size set_gsbase, .-set_gsbase
 
     .section .limine_requests.limine_smp_request, "aG", @progbits, limine_smp_request
     .globl limine_smp_request
