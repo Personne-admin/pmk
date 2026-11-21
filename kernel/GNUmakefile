@@ -90,6 +90,7 @@ CXXFLAGS	+= -Wall -Wextra -Werror \
 				-nostdinc \
 				-isystem $(HEADER_GEN_ROOT) \
 				-isystem $(SOURCE_ROOT) \
+				-include__autoimport.hh \
 				-MD -MP \
 				-target $(ARCH)-unknown-none-elf
 
