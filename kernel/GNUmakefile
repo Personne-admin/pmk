@@ -91,6 +91,8 @@ CXXFLAGS	+= -Wall -Wextra -Werror \
 				-isystem $(HEADER_GEN_ROOT) \
 				-isystem $(SOURCE_ROOT) \
 				-include__autoimport.hh \
+				-D_x86_64=1 \
+				-D_ARCH=_$(ARCH) \
 				-MD -MP \
 				-target $(ARCH)-unknown-none-elf
 
