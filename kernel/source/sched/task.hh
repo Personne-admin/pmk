@@ -1,4 +1,0 @@
-#ifndef _KERNEL_SCHED_TASK_HH
-#define _KERNEL_SCHED_TASK_HH
-
-#endif /* _KERNEL_SCHED_TASK_HH */

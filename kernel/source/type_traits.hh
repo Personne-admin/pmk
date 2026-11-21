@@ -36,6 +36,20 @@ namespace tt {
   template <class T>
   inline constexpr bool is_lvalue_reference_v = is_lvalue_reference<T>::value;
 
+  template <class T, class U> struct is_same : false_type {};
+  template <class T> struct is_same<T, T> : true_type {};
+
+  template <class T, class U>
+  inline constexpr bool is_same_v = is_same<T, U>::value;
+
+  namespace detail {
+    template <class T, class U>
+    concept same_helper = is_same_v<T, U>;
+  }
+
+  template <class T, class U>
+  concept same_as = detail::same_helper<T, U> && detail::same_helper<U, T>;
+
   template <class T> constexpr T&& forward(remove_reference_t<T>& t) noexcept {
     return static_cast<T&&>(t);
   }
@@ -45,6 +59,26 @@ namespace tt {
                   "cannot forward an rvalue as an lvalue");
     return static_cast<T&&>(t);
   }
+
+  template <class T>
+  struct is_standard_layout : integral_constant<bool, __is_standard_layout(T)> {
+  };
+
+  template <class T>
+  struct is_trivially_copyable
+      : integral_constant<bool, __is_trivially_copyable(T)> {};
+
+  template <class Base, class Derived>
+  struct is_base_of : integral_constant<bool, __is_base_of(Base, Derived)> {};
+
+  template <class T>
+  inline constexpr bool is_standard_layout_v = __is_standard_layout(T);
+
+  template <class T>
+  inline constexpr bool is_trivially_copyable_v = __is_trivially_copyable(T);
+
+  template <class Base, class Derived>
+  inline constexpr bool is_base_of_v = __is_base_of(Base, Derived);
 } // namespace tt
 
 #endif /* __ASM__ */
