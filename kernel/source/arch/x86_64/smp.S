@@ -132,6 +132,7 @@ ap_landing_pad:
     subq %rax, %rsi
 
     call set_gsbase
+    call gdt_init
 
     call _multiprocessor_entry
     ud2

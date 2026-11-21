@@ -5,6 +5,7 @@
     .type _entry, @function
 _entry:
     call smp_init
+    call gdt_init
     call _multiprocessor_entry
     ud2
 .size _entry, .-_entry
