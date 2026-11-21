@@ -15,7 +15,7 @@ SECTIONS
 
     .limine_requests : {
         KEEP(*(.limine_requests_start))
-        KEEP(*(.limine_requests))
+        KEEP(*(.limine_requests .limine_requests.*))
         KEEP(*(.limine_requests_end))
     } :limine_requests
 
@@ -40,6 +40,15 @@ SECTIONS
     .data : {
         __kernel_data_start = .;
         *(.data .data.*)
+
+        . = ALIGN(64);
+
+        __kernel_percpu_start = .;
+        *(.percpu .percpu.*)
+
+        . = ALIGN(64);
+
+        __kernel_percpu_end = .;
         __kernel_data_end = .;
     } :data
 
