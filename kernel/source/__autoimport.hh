@@ -3,21 +3,30 @@
 
 #ifndef __ASM__
 
-using u8 = unsigned char;
-using u16 = unsigned short;
-using u32 = unsigned int;
-using u64 = unsigned long;
+typedef unsigned int u8 __attribute__((mode(__QI__)));
+typedef unsigned int u16 __attribute__((mode(__HI__)));
+typedef unsigned int u32 __attribute__((mode(__SI__)));
+typedef unsigned int u64 __attribute__((mode(__DI__)));
 
-using i8 = signed char;
-using i16 = signed short;
-using i32 = signed int;
-using i64 = signed long;
+typedef signed int i8 __attribute__((mode(__QI__)));
+typedef signed int i16 __attribute__((mode(__HI__)));
+typedef signed int i32 __attribute__((mode(__SI__)));
+typedef signed int i64 __attribute__((mode(__DI__)));
 
-using usize = u64;
-using isize = i64;
+typedef unsigned int usize __attribute__((mode(__word__)));
+typedef signed int isize __attribute__((mode(__word__)));
 
-using uptr = usize;
-using iptr = isize;
+typedef unsigned int uptr __attribute__((mode(__pointer__)));
+typedef signed int iptr __attribute__((mode(__pointer__)));
+
+static_assert(sizeof(u8) == 1 && sizeof(i8) == 1, "8-bit types");
+static_assert(sizeof(u16) == 2 && sizeof(i16) == 2, "16-bit types");
+static_assert(sizeof(u32) == 4 && sizeof(i32) == 4, "32-bit types");
+static_assert(sizeof(u64) == 8 && sizeof(i64) == 8, "64-bit types");
+static_assert(sizeof(usize) == sizeof(void*) && sizeof(isize) == sizeof(void*),
+              "usize/isize width");
+static_assert(sizeof(uptr) == sizeof(void*) && sizeof(iptr) == sizeof(void*),
+              "pointer-width types");
 
 #endif /* __ASM__ */
 
