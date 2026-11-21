@@ -1,5 +1,9 @@
 # Personne's Microkernel
 
+The current state of the project can be seen in the [boot documentation](./docs/boot.md).
+
+All repositary conventions are established in the [conventions specification](./docs/conventions.md).
+
 ## Rationale
 
 It was over a year ago that, when I took pride in the fact that I was still holding out,
