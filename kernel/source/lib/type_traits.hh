@@ -1,5 +1,5 @@
-#ifndef _KERNEL_TYPE_TRAITS_HH
-#define _KERNEL_TYPE_TRAITS_HH
+#ifndef _KERNEL_LIB_TYPE_TRAITS_HH
+#define _KERNEL_LIB_TYPE_TRAITS_HH
 
 #ifndef __ASM__
 
@@ -83,4 +83,4 @@ namespace tt {
 
 #endif /* __ASM__ */
 
-#endif /* _KERNEL_TYPE_TRAITS_HH */
+#endif /* _KERNEL_LIB_TYPE_TRAITS_HH */

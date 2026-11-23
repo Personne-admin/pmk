@@ -1,7 +1,7 @@
 #ifndef __AUTOIMPORT_HH
 #define __AUTOIMPORT_HH
 
-#include <type_traits.hh>
+#include <lib/type_traits.hh>
 
 #ifndef __ASM__
 
