@@ -79,6 +79,30 @@ namespace tt {
 
   template <class Base, class Derived>
   inline constexpr bool is_base_of_v = __is_base_of(Base, Derived);
+
+  template <typename M> struct member_traits;
+
+  template <typename C, typename N> struct member_traits<N C::*> {
+    using owner = C;
+    using node = N;
+  };
+
+  template <auto member> usize member_offset() {
+    using owner = typename member_traits<decltype(member)>::owner;
+    alignas(owner) static unsigned char storage[sizeof(owner)];
+    const owner* obj = reinterpret_cast<const owner*>(storage);
+
+    return reinterpret_cast<const unsigned char*>(&(obj->*member)) - storage;
+  }
+
+  template <auto member>
+  typename member_traits<decltype(member)>::owner*
+  container_of(typename member_traits<decltype(member)>::node* n) {
+    using owner = typename member_traits<decltype(member)>::owner;
+
+    return reinterpret_cast<owner*>(reinterpret_cast<unsigned char*>(n) -
+                                    member_offset<member>());
+  }
 } // namespace tt
 
 #endif /* __ASM__ */

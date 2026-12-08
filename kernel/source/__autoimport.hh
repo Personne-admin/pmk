@@ -1,8 +1,6 @@
 #ifndef __AUTOIMPORT_HH
 #define __AUTOIMPORT_HH
 
-#include <lib/type_traits.hh>
-
 #ifndef __ASM__
 
 typedef unsigned int u8 __attribute__((mode(__QI__)));
@@ -29,6 +27,8 @@ static_assert(sizeof(usize) == sizeof(void*) && sizeof(isize) == sizeof(void*),
               "usize/isize width");
 static_assert(sizeof(uptr) == sizeof(void*) && sizeof(iptr) == sizeof(void*),
               "pointer-width types");
+
+#  include <lib/type_traits.hh>
 
 inline void* operator new(usize, void* p) throw() { return p; }
 inline void* operator new[](usize, void* p) throw() { return p; }
