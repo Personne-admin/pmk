@@ -43,6 +43,10 @@ namespace arch::x86_64 {
       m_active = top;
     }
   };
+
+  static_assert(tt::is_standard_layout<stack>(), "stack must be POD");
+  static_assert(tt::is_standard_layout<context_frame>(),
+                "context_frame must be POD");
 } // namespace arch::x86_64
 
 #endif /* _KERNEL_ARCH_X86_64_STACK_HH */
