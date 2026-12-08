@@ -6,6 +6,8 @@
 namespace tt {
   template <class...> using void_t = void;
 
+  template <class T> T&& declval() noexcept;
+
   template <class T, T v> struct integral_constant {
     static constexpr T value = v;
     using value_type = T;
@@ -102,6 +104,10 @@ namespace tt {
   template <class Base, class Derived>
   inline constexpr bool is_base_of_v = __is_base_of(Base, Derived);
 
+  template <class From, class To>
+  concept convertible_to = __is_convertible_to(From, To) &&
+                           requires { static_cast<To>(tt::declval<From>()); };
+
   template <bool Cond, class T = void> struct enable_if {};
 
   template <class T> struct enable_if<true, T> {
@@ -152,8 +158,6 @@ namespace tt {
   template <class T>
   inline constexpr bool is_member_object_pointer_v =
       is_member_object_pointer<remove_cv_t<T>>::value;
-
-  template <class T> T&& declval() noexcept;
 
   namespace detail {
     template <class C, class Pointed, class T1, class... Args>
