@@ -100,6 +100,15 @@ namespace tt {
   template <class Base, class Derived>
   inline constexpr bool is_base_of_v = __is_base_of(Base, Derived);
 
+  template <bool Cond, class T = void> struct enable_if {};
+
+  template <class T> struct enable_if<true, T> {
+    using type = T;
+  };
+
+  template <bool Cond, class T = void>
+  using enable_if_t = typename enable_if<Cond, T>::type;
+
   template <typename M> struct member_traits;
 
   template <typename C, typename N> struct member_traits<N C::*> {
