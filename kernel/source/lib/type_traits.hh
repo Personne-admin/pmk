@@ -152,6 +152,63 @@ namespace tt {
   template <class T>
   inline constexpr bool is_member_object_pointer_v =
       is_member_object_pointer<remove_cv_t<T>>::value;
+
+  template <class T> T&& declval() noexcept;
+
+  namespace detail {
+    template <class C, class Pointed, class T1, class... Args>
+    constexpr decltype(auto) invoke_memptr(Pointed C::* f, T1&& t1,
+                                           Args&&... args) {
+      if constexpr (__is_function(Pointed)) {
+        if constexpr (is_base_of_v<C, remove_cvref_t<T1>>) {
+          return (tt::forward<T1>(t1).*f)(tt::forward<Args>(args)...);
+        } else {
+          return ((*tt::forward<T1>(t1)).*f)(tt::forward<Args>(args)...);
+        }
+      } else {
+        static_assert(sizeof...(args) == 0,
+                      "Member data pointer cannot take arguments");
+
+        if constexpr (is_base_of_v<C, remove_cvref_t<T1>>) {
+          return tt::forward<T1>(t1).*f;
+        } else {
+          return (*tt::forward<T1>(t1)).*f;
+        }
+      }
+    }
+  } // namespace detail
+
+  template <class F, class... Args>
+  constexpr auto invoke(F&& f, Args&&... args)
+      -> decltype(tt::forward<F>(f)(tt::forward<Args>(args)...)) {
+    return tt::forward<F>(f)(tt::forward<Args>(args)...);
+  }
+
+  template <class M, class C, class T1, class... Args>
+  constexpr auto invoke(M C::* f, T1&& t1, Args&&... args)
+      -> decltype(detail::invoke_memptr(f, tt::forward<T1>(t1),
+                                        tt::forward<Args>(args)...)) {
+    return detail::invoke_memptr(f, tt::forward<T1>(t1),
+                                 tt::forward<Args>(args)...);
+  }
+
+  namespace detail {
+    template <class Void, class F, class... Args> struct invoke_result_impl {};
+
+    template <class F, class... Args>
+    struct invoke_result_impl<
+        void_t<decltype(tt::invoke(tt::declval<F>(), tt::declval<Args>()...))>,
+        F, Args...> {
+      using type =
+          decltype(tt::invoke(tt::declval<F>(), tt::declval<Args>()...));
+    };
+  } // namespace detail
+
+  template <class F, class... Args>
+  struct invoke_result : detail::invoke_result_impl<void, F, Args...> {};
+
+  template <class F, class... Args>
+  using invoke_result_t = typename invoke_result<F, Args...>::type;
 } // namespace tt
 
 #endif /* __ASM__ */
