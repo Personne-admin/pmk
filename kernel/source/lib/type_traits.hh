@@ -132,6 +132,24 @@ namespace tt {
     return reinterpret_cast<owner*>(reinterpret_cast<unsigned char*>(n) -
                                     member_offset<member>());
   }
+
+  template <class T> struct is_member_function_pointer : false_type {};
+  template <class T, class C>
+  struct is_member_function_pointer<T C::*>
+      : integral_constant<bool, __is_function(T)> {};
+
+  template <class T>
+  inline constexpr bool is_member_function_pointer_v =
+      is_member_function_pointer<remove_cv_t<T>>::value;
+
+  template <class T> struct is_member_object_pointer : false_type {};
+  template <class T, class C>
+  struct is_member_object_pointer<T C::*>
+      : integral_constant<bool, !__is_function(T)> {};
+
+  template <class T>
+  inline constexpr bool is_member_object_pointer_v =
+      is_member_object_pointer<remove_cv_t<T>>::value;
 } // namespace tt
 
 #endif /* __ASM__ */
