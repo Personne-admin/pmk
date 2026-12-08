@@ -30,6 +30,26 @@ namespace tt {
   template <class T>
   using remove_reference_t = typename remove_reference<T>::type;
 
+  template <class T> struct remove_cv {
+    using type = T;
+  };
+
+  template <class T> struct remove_cv<const T> {
+    using type = T;
+  };
+
+  template <class T> struct remove_cv<volatile T> {
+    using type = T;
+  };
+
+  template <class T> struct remove_cv<const volatile T> {
+    using type = T;
+  };
+
+  template <class T> using remove_cv_t = typename remove_cv<T>::type;
+
+  template <class T> using remove_cvref_t = remove_cv_t<remove_reference_t<T>>;
+
   template <class T> struct is_lvalue_reference : false_type {};
   template <class T> struct is_lvalue_reference<T&> : true_type {};
 
