@@ -213,6 +213,22 @@ namespace tt {
 
   template <class F, class... Args>
   using invoke_result_t = typename invoke_result<F, Args...>::type;
+
+  namespace detail {
+    template <class B>
+    concept boolean_testable = convertible_to<B, bool> && requires(B&& b) {
+      { !tt::forward<B>(b) } -> convertible_to<bool>;
+    };
+  } // namespace detail
+
+  template <class F, class... Args>
+  concept invocable = requires(F&& fn, Args&&... args) {
+    tt::invoke(tt::forward<F>(fn), tt::forward<Args>(args)...);
+  };
+
+  template <class F, class... Args>
+  concept predicate = invocable<F, Args...> &&
+                      detail::boolean_testable<invoke_result_t<F, Args...>>;
 } // namespace tt
 
 #endif /* __ASM__ */
