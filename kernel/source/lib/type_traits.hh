@@ -4,6 +4,8 @@
 #ifndef __ASM__
 
 namespace tt {
+  template <class...> using void_t = void;
+
   template <class T, T v> struct integral_constant {
     static constexpr T value = v;
     using value_type = T;
