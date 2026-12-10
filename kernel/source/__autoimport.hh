@@ -40,6 +40,36 @@ constexpr T* construct_at(T* p, Args&&... args) {
   return ::new (static_cast<void*>(p)) T(tt::forward<Args>(args)...);
 }
 
+/// result of comparing two comparibles
+enum class order : signed char { less = -1, equal = 0, greater = 1 };
+
+namespace detail {
+  struct zero_literal {
+    /// allow for default construction from int,
+    /// for the literal 0, and only that
+    consteval zero_literal(int v) noexcept {
+      if (v != 0)
+        __builtin_trap();
+    }
+  };
+} // namespace detail
+
+constexpr bool operator==(order o, detail::zero_literal) noexcept {
+  return o == order::equal;
+}
+constexpr bool operator<(order o, detail::zero_literal) noexcept {
+  return o == order::less;
+}
+constexpr bool operator<=(order o, detail::zero_literal) noexcept {
+  return o != order::greater;
+}
+constexpr bool operator>(order o, detail::zero_literal) noexcept {
+  return o == order::greater;
+}
+constexpr bool operator>=(order o, detail::zero_literal) noexcept {
+  return o != order::less;
+}
+
 #endif /* __ASM__ */
 
 #endif /* __AUTOIMPORT_HH */
