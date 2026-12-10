@@ -52,7 +52,15 @@ selector register, it invalidates / zeros `IA32_GS_BASE`. For this
 reason, before the load the old value is saved into `rsi` and restored
 afterwards.
 
-Lastly all application processors as well as the bootstrap processor
-enter the `_multiprocessor_entry` symbol, which is responsible from
-holding all of them up on a barrier and synchronizing them before
-continuing boot.
+Following this initialization, all application processors as well as
+the bootstrap processors channel to `bootstrap_context`, which goes
+ahead and initializes `$bootstrap_task`, assigning each core's number
+to it's bootstrap task's identifier, with the BSP being 0, AP1 1 etc.
+It loads the flat virtual address of the bootstrap task into `$current_task`
+and then proceeds to context switch into the newly created frame, which
+it allocates on the same Limine provided stack that the new thread will
+run on.
+
+Every single thread will then load into the `_multiprocessor_entry` symbol,
+which is responsible for holding all of the cores on a barrier and synchronizing
+them before continuing boot.
