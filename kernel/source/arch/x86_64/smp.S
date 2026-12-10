@@ -124,6 +124,8 @@ smp_init:
     .globl ap_landing_pad
     .type ap_landing_pad, @function
 ap_landing_pad:
+    andq $-16, %rsp
+
     // calculate the delta from the
     // percpu section to the region
     movq LIMINE_MP_INFO_EXTRA_ARGUMENT_OFFSET(%rdi), %rsi
@@ -132,10 +134,10 @@ ap_landing_pad:
     subq %rax, %rsi
 
     call set_gsbase
+    movq %rsi, %gs:"$percpu_delta"(%rip)
     call gdt_init
 
-    call _multiprocessor_entry
-    ud2
+    jmp bootstrap_context
 .size ap_landing_pad, .-ap_landing_pad
 
     .section .limine_requests.limine_smp_request, "aG", @progbits, limine_smp_request

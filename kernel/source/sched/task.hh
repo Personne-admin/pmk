@@ -1,9 +1,10 @@
 #ifndef _KERNEL_SCHED_TASK_HH
 #define _KERNEL_SCHED_TASK_HH
 
-#define SCHED_TASK_STATE_OFFSET   0
-#define SCHED_TASK_CONTEXT_OFFSET 40
-#define SCHED_TASK_RUNNING        1
+#define SCHED_TASK_STATE_OFFSET      0
+#define SCHED_TASK_IDENTIFIER_OFFSET 24
+#define SCHED_TASK_CONTEXT_OFFSET    40
+#define SCHED_TASK_RUNNING           1
 
 #ifndef __ASM__
 
@@ -72,6 +73,9 @@ namespace sched {
   };
 
   static_assert(tt::is_standard_layout<scheduable>(), "scheduable must be POD");
+  static_assert(__builtin_offsetof(scheduable, identifier) ==
+                SCHED_TASK_IDENTIFIER_OFFSET);
+  static_assert(sizeof(scheduable::identifier) == sizeof(u64));
   static_assert(tt::is_trivially_copyable_v<scheduable>,
                 "scheduable must be trivially copyable");
 } // namespace sched

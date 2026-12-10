@@ -4,10 +4,11 @@
     .globl _entry
     .type _entry, @function
 _entry:
+    andq $-16, %rsp
+
     call smp_init
     call gdt_init
-    call _multiprocessor_entry
-    ud2
+    jmp bootstrap_context
 .size _entry, .-_entry
 
     .section .limine_requests_start, "a", @progbits
