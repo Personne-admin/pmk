@@ -80,6 +80,7 @@ else
 	CXXFLAGS	+= -gdwarf-4
 endif
 
+# TODO configurable scheduling policies
 CXXFLAGS	+= -Wall -Wextra -Werror \
 				-std=gnu++23 -pipe \
 				-ffreestanding -fno-common \
@@ -93,6 +94,7 @@ CXXFLAGS	+= -Wall -Wextra -Werror \
 				-include__autoimport.hh \
 				-D_x86_64=1 \
 				-D_ARCH=_$(ARCH) \
+				-D_SCHED_POLICY=1 \
 				-MD -MP \
 				-target $(ARCH)-unknown-none-elf
 
