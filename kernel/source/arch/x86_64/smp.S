@@ -157,6 +157,13 @@ dyn_percpu_base:
 
     .section .percpu, "aw", @progbits
 
+    .balign 8
+    .globl "$percpu_delta"
+    .type "$percpu_delta", object
+"$percpu_delta":
+    .quad 0
+.size "$percpu_delta", .-"$percpu_delta"
+
     .globl "$processor_number"
     .type "$processor_number", object
 "$processor_number":
