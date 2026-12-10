@@ -7,6 +7,7 @@ namespace arch::detail {
       tt::is_standard_layout_v<T> && requires(T& mut_f, const T& const_f) {
         { const_f.arch_stack_base() } noexcept -> tt::same_as<uptr>;
         { mut_f.arch_stack_active() } noexcept -> tt::same_as<uptr&>;
+        { const_f.arch_switch_from(&mut_f) } noexcept -> tt::same_as<void>;
       };
 
   template <stack_impl arch_stack> class stack : arch_stack {
@@ -21,6 +22,10 @@ namespace arch::detail {
 
     [[nodiscard]] uptr& stack_active() noexcept {
       return self().arch_stack_active();
+    }
+
+    void switch_from(stack* outgoing) const noexcept {
+      self().arch_switch_from(outgoing);
     }
 
   private:

@@ -1,6 +1,11 @@
 #ifndef _KERNEL_ARCH_X86_64_STACK_HH
 #define _KERNEL_ARCH_X86_64_STACK_HH
 
+#define X86_STACK_ACTIVE_OFFSET 0
+#define X86_STACK_BASE_OFFSET   8
+
+#ifndef __ASM__
+
 namespace arch::x86_64 {
   struct context_frame {
     u64 r15;
@@ -13,6 +18,8 @@ namespace arch::x86_64 {
   };
 
   extern "C" void thread_trampoline();
+  extern "C" void context_switch(uptr* outgoing_rsp,
+                                 uptr incoming_rsp) noexcept;
 
   class stack {
   public:
@@ -24,6 +31,14 @@ namespace arch::x86_64 {
 
     [[nodiscard]] uptr arch_stack_base() const noexcept { return m_base; }
     [[nodiscard]] uptr& arch_stack_active() noexcept { return m_active; }
+
+    void arch_switch_from(stack* outgoing) const noexcept {
+      static_assert(__builtin_offsetof(stack, m_active) ==
+                    X86_STACK_ACTIVE_OFFSET);
+      static_assert(__builtin_offsetof(stack, m_base) == X86_STACK_BASE_OFFSET);
+
+      context_switch(outgoing ? &outgoing->m_active : nullptr, m_active);
+    }
 
   private:
     uptr m_active = 0, m_base = 0;
@@ -47,6 +62,18 @@ namespace arch::x86_64 {
   static_assert(tt::is_standard_layout<stack>(), "stack must be POD");
   static_assert(tt::is_standard_layout<context_frame>(),
                 "context_frame must be POD");
+
+  static_assert(sizeof(context_frame) == 56 &&
+                    __builtin_offsetof(context_frame, r15) == 0 &&
+                    __builtin_offsetof(context_frame, r14) == 8 &&
+                    __builtin_offsetof(context_frame, r13) == 16 &&
+                    __builtin_offsetof(context_frame, r12) == 24 &&
+                    __builtin_offsetof(context_frame, rbx) == 32 &&
+                    __builtin_offsetof(context_frame, rbp) == 40 &&
+                    __builtin_offsetof(context_frame, rip) == 48,
+                "context_frame offsets must not drift");
 } // namespace arch::x86_64
+
+#endif /* __ASM__ */
 
 #endif /* _KERNEL_ARCH_X86_64_STACK_HH */
